@@ -35,6 +35,9 @@ public class RenderTickHandler {
             final ItemStack stack = player.getHeldItem();
             if (stack != null && stack.getItem() == NaturesCompass.naturesCompass) {
                 final ItemNaturesCompass compass = (ItemNaturesCompass) stack.getItem();
+                if (compass.getState(stack) == EnumCompassState.INACTIVE) {
+                    return;
+                }
                 if (NaturesCompass.dashboardLoaded && !DashboardHud.beginBiomeInfo()) {
                     return;
                 }
