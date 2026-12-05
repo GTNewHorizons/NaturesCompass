@@ -24,8 +24,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class DashboardHud {
 
     private static final int LINE_HEIGHT = 9;
-    /** Wide enough for the coordinates line, which is the longest. */
-    private static final int WIDTH = 130;
     /** The last line of each state's text, like maxLineNum counts them. */
     private static final int SEARCHING_LAST_LINE = 4;
     private static final int NOT_FOUND_LAST_LINE = 7;
@@ -59,12 +57,26 @@ public final class DashboardHud {
      */
     private static HudBounds getBounds(int screenWidth, int screenHeight) {
         int lines = getLastLine() + 1;
+        int width = getWidth();
         boolean right = isRight();
         boolean top = ConfigHandler.overlaySide == EnumOverlaySide.TOPLEFT
                 || ConfigHandler.overlaySide == EnumOverlaySide.TOPRIGHT;
-        int x = right ? screenWidth - 8 - WIDTH : 7;
+        int x = right ? screenWidth - 8 - width : 7;
         int y = top ? -2 : screenHeight - (lines - 1) * LINE_HEIGHT - 26;
-        return new HudBounds(x, y + ConfigHandler.lineOffset * LINE_HEIGHT, WIDTH, lines * LINE_HEIGHT);
+        return new HudBounds(x, y + ConfigHandler.lineOffset * LINE_HEIGHT, width, lines * LINE_HEIGHT);
+    }
+
+    /** As wide as the widest line drawn last, or the sample's until the text was drawn once. */
+    private static int getWidth() {
+        if (RenderTickHandler.maxLineWidth > 0) {
+            return RenderTickHandler.maxLineWidth;
+        }
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        int width = 1;
+        for (String line : getSampleLines()) {
+            width = Math.max(width, font.getStringWidth(line));
+        }
+        return width;
     }
 
     private static boolean isRight() {

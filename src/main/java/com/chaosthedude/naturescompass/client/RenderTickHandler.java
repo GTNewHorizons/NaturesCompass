@@ -21,6 +21,7 @@ public class RenderTickHandler {
 
     private static final Minecraft mc = Minecraft.getMinecraft();
     public static int maxLineNum = 0;
+    public static int maxLineWidth = 0;
 
     @SubscribeEvent
     public void onRenderTick(RenderTickEvent event) {
@@ -34,6 +35,7 @@ public class RenderTickHandler {
             final ItemStack stack = player.getHeldItem();
             if (stack != null && stack.getItem() == NaturesCompass.naturesCompass) {
                 final ItemNaturesCompass compass = (ItemNaturesCompass) stack.getItem();
+                RenderUtils.resetWidestLine();
                 if (compass.getState(stack) == EnumCompassState.SEARCHING) {
                     RenderUtils
                             .drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.status"), 5, 0, 0xFFFFFF, 0);
@@ -127,6 +129,7 @@ public class RenderTickHandler {
                             7);
                     maxLineNum = 7;
                 }
+                maxLineWidth = RenderUtils.getWidestLine();
             }
         }
     }
