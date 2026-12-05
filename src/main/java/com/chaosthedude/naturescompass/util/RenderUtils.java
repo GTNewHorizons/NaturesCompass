@@ -17,12 +17,12 @@ public class RenderUtils {
         final ScaledResolution resolution = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
 
         if (ConfigHandler.overlaySide == EnumOverlaySide.TOPLEFT) {
-            drawStringOnHUD(string, xOffset, yOffset - 4, color, ConfigHandler.lineOffset + lineOffset);
+            drawStringOnHUD(string, xOffset, yOffset - 2, color, ConfigHandler.lineOffset + lineOffset);
         } else if (ConfigHandler.overlaySide == EnumOverlaySide.TOPRIGHT) {
             drawStringOnHUD(
                     string,
                     resolution.getScaledWidth() - fontRenderer.getStringWidth(string) - 10,
-                    yOffset - 4,
+                    yOffset - 2,
                     color,
                     ConfigHandler.lineOffset + lineOffset);
         } else if (ConfigHandler.overlaySide == EnumOverlaySide.BOTTOMLEFT) {
