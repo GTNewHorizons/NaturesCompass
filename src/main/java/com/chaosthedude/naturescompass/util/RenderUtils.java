@@ -12,19 +12,8 @@ public class RenderUtils {
 
     private static final Minecraft mc = Minecraft.getMinecraft();
     private static final FontRenderer fontRenderer = mc.fontRenderer;
-    private static int widestLine;
-
-    /** Call before drawing the lines, so {@link #getWidestLine()} measures only these. */
-    public static void resetWidestLine() {
-        widestLine = 0;
-    }
-
-    public static int getWidestLine() {
-        return widestLine;
-    }
 
     public static void drawLineOffsetStringOnHUD(String string, int xOffset, int yOffset, int color, int lineOffset) {
-        widestLine = Math.max(widestLine, fontRenderer.getStringWidth(string));
         final ScaledResolution resolution = new ScaledResolution(mc, mc.displayWidth, mc.displayHeight);
 
         if (ConfigHandler.overlaySide == EnumOverlaySide.TOPLEFT) {

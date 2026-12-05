@@ -1,5 +1,10 @@
 package com.chaosthedude.naturescompass.client;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.resources.I18n;
@@ -20,8 +25,10 @@ import cpw.mods.fml.common.gameevent.TickEvent.RenderTickEvent;
 public class RenderTickHandler {
 
     private static final Minecraft mc = Minecraft.getMinecraft();
+    public static final int LABEL_COLOR = 0xFFFFFF;
+    public static final int VALUE_COLOR = 0xAAAAAA;
     public static int maxLineNum = 0;
-    public static int maxLineWidth = 0;
+    public static List<String> lines = Collections.emptyList();
 
     @SubscribeEvent
     public void onRenderTick(RenderTickEvent event) {
@@ -38,13 +45,13 @@ public class RenderTickHandler {
                 if (compass.getState(stack) == EnumCompassState.INACTIVE) {
                     return;
                 }
+                lines = getCompassLines(player, stack, compass);
+                maxLineNum = lines.size() - 1;
                 if (NaturesCompass.dashboardLoaded && !DashboardHud.beginBiomeInfo()) {
                     return;
                 }
                 try {
-                    RenderUtils.resetWidestLine();
-                    drawCompassText(player, stack, compass);
-                    maxLineWidth = RenderUtils.getWidestLine();
+                    drawLines();
                 } finally {
                     if (NaturesCompass.dashboardLoaded) {
                         DashboardHud.endRender();
@@ -54,55 +61,45 @@ public class RenderTickHandler {
         }
     }
 
-    /** The lines of the compass's state, moved by Dashboard as one block. */
-    private static void drawCompassText(EntityPlayer player, ItemStack stack, ItemNaturesCompass compass) {
-        if (compass.getState(stack) == EnumCompassState.SEARCHING) {
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.status"), 5, 0, 0xFFFFFF, 0);
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.searching"), 5, 0, 0xAAAAAA, 1);
+    /** Searching, not found with the search radius, or found with where it is and how far. */
+    private static List<String> getCompassLines(EntityPlayer player, ItemStack stack, ItemNaturesCompass compass) {
+        EnumCompassState state = compass.getState(stack);
+        String status = state == EnumCompassState.FOUND ? "found"
+                : state == EnumCompassState.NOT_FOUND ? "notFound" : "searching";
+        List<String> lines = new ArrayList<>(
+                Arrays.asList(
+                        I18n.format("string.naturescompass.status"),
+                        I18n.format("string.naturescompass." + status),
+                        "",
+                        I18n.format("string.naturescompass.biome"),
+                        BiomeUtils.getBiomeName(compass.getBiomeID(stack))));
+        if (state == EnumCompassState.FOUND) {
+            int x = compass.getFoundBiomeX(stack);
+            int z = compass.getFoundBiomeZ(stack);
+            lines.addAll(
+                    Arrays.asList(
+                            "",
+                            I18n.format("string.naturescompass.coordinates"),
+                            x + ", " + z,
+                            "",
+                            I18n.format("string.naturescompass.distance"),
+                            String.valueOf(BiomeUtils.getDistanceToBiome(player, x, z))));
+        } else if (state == EnumCompassState.NOT_FOUND) {
+            lines.addAll(
+                    Arrays.asList(
+                            "",
+                            I18n.format("string.naturescompass.radius"),
+                            String.valueOf(compass.getSearchRadius(stack))));
+        }
+        return lines;
+    }
 
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.biome"), 5, 0, 0xFFFFFF, 3);
-            RenderUtils
-                    .drawLineOffsetStringOnHUD(BiomeUtils.getBiomeName(compass.getBiomeID(stack)), 5, 0, 0xAAAAAA, 4);
-            maxLineNum = 4;
-        } else if (compass.getState(stack) == EnumCompassState.FOUND) {
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.status"), 5, 0, 0xFFFFFF, 0);
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.found"), 5, 0, 0xAAAAAA, 1);
-
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.biome"), 5, 0, 0xFFFFFF, 3);
-            RenderUtils
-                    .drawLineOffsetStringOnHUD(BiomeUtils.getBiomeName(compass.getBiomeID(stack)), 5, 0, 0xAAAAAA, 4);
-
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.coordinates"), 5, 0, 0xFFFFFF, 6);
-            RenderUtils.drawLineOffsetStringOnHUD(
-                    compass.getFoundBiomeX(stack) + ", " + compass.getFoundBiomeZ(stack),
-                    5,
-                    0,
-                    0xAAAAAA,
-                    7);
-
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.distance"), 5, 0, 0xFFFFFF, 9);
-            RenderUtils.drawLineOffsetStringOnHUD(
-                    String.valueOf(
-                            BiomeUtils.getDistanceToBiome(
-                                    player,
-                                    compass.getFoundBiomeX(stack),
-                                    compass.getFoundBiomeZ(stack))),
-                    5,
-                    0,
-                    0xAAAAAA,
-                    10);
-            maxLineNum = 10;
-        } else if (compass.getState(stack) == EnumCompassState.NOT_FOUND) {
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.status"), 5, 0, 0xFFFFFF, 0);
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.notFound"), 5, 0, 0xAAAAAA, 1);
-
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.biome"), 5, 0, 0xFFFFFF, 3);
-            RenderUtils
-                    .drawLineOffsetStringOnHUD(BiomeUtils.getBiomeName(compass.getBiomeID(stack)), 5, 0, 0xAAAAAA, 4);
-
-            RenderUtils.drawLineOffsetStringOnHUD(I18n.format("string.naturescompass.radius"), 5, 0, 0xFFFFFF, 6);
-            RenderUtils.drawLineOffsetStringOnHUD(String.valueOf(compass.getSearchRadius(stack)), 5, 0, 0xAAAAAA, 7);
-            maxLineNum = 7;
+    private static void drawLines() {
+        for (int line = 0; line < lines.size(); line++) {
+            String text = lines.get(line);
+            if (!text.isEmpty()) {
+                RenderUtils.drawLineOffsetStringOnHUD(text, 5, 0, line % 3 == 0 ? LABEL_COLOR : VALUE_COLOR, line);
+            }
         }
     }
 }

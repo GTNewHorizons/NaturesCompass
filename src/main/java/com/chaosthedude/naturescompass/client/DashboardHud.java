@@ -1,6 +1,5 @@
 package com.chaosthedude.naturescompass.client;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -26,12 +25,6 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class DashboardHud {
 
     private static final int LINE_HEIGHT = 9;
-    /** The last line of each state's text, like maxLineNum counts them. */
-    private static final int SEARCHING_LAST_LINE = 4;
-    private static final int NOT_FOUND_LAST_LINE = 7;
-    private static final int FOUND_LAST_LINE = 10;
-    private static final int LABEL_COLOR = 0xFFFFFF;
-    private static final int VALUE_COLOR = 0xAAAAAA;
 
     private static final HudElement BIOME_INFO = new HudElement("naturescompass:biome_info", DashboardHud::getBounds);
 
@@ -58,24 +51,24 @@ public final class DashboardHud {
      * the bottom, the text ends above the hotbar's height, so it grows upward with more lines.
      */
     private static HudBounds getBounds(int screenWidth, int screenHeight) {
-        int lines = getLastLine() + 1;
-        int width = getWidth();
-        boolean right = isRight();
+        List<String> lines = getLines();
+        int width = getWidth(lines);
         boolean top = ConfigHandler.overlaySide == EnumOverlaySide.TOPLEFT
                 || ConfigHandler.overlaySide == EnumOverlaySide.TOPRIGHT;
-        int x = right ? screenWidth - 8 - width : 7;
-        int y = top ? 0 : screenHeight - (lines - 1) * LINE_HEIGHT - 26;
-        return new HudBounds(x, y + ConfigHandler.lineOffset * LINE_HEIGHT, width, lines * LINE_HEIGHT);
+        int x = isRight() ? screenWidth - 8 - width : 7;
+        int y = top ? 0 : screenHeight - (lines.size() - 1) * LINE_HEIGHT - 26;
+        return new HudBounds(x, y + ConfigHandler.lineOffset * LINE_HEIGHT, width, lines.size() * LINE_HEIGHT);
     }
 
-    /** As wide as the widest line drawn last, or the sample's until the text was drawn once. */
-    private static int getWidth() {
-        if (RenderTickHandler.maxLineWidth > 0) {
-            return RenderTickHandler.maxLineWidth;
-        }
+    /** The lines drawn last, or a search sample until the text was drawn once. */
+    private static List<String> getLines() {
+        return RenderTickHandler.lines.isEmpty() ? getSampleLines() : RenderTickHandler.lines;
+    }
+
+    private static int getWidth(List<String> lines) {
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         int width = 1;
-        for (String line : getSampleLines()) {
+        for (String line : lines) {
             width = Math.max(width, font.getStringWidth(line));
         }
         return width;
@@ -86,14 +79,9 @@ public final class DashboardHud {
                 || ConfigHandler.overlaySide == EnumOverlaySide.BOTTOMRIGHT;
     }
 
-    /** The line count of the text drawn last, searching until then. */
-    private static int getLastLine() {
-        return Math.max(RenderTickHandler.maxLineNum, SEARCHING_LAST_LINE);
-    }
-
-    /** The text of the state the box is sized for, aligned to the side of the screen like the real one. */
+    /** The same lines the box is sized for, aligned to the side of the screen like the real ones. */
     private static void drawPreview(HudBounds bounds) {
-        List<String> lines = getSampleLines();
+        List<String> lines = getLines();
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
         boolean right = isRight();
         for (int line = 0; line < lines.size(); line++) {
@@ -103,27 +91,17 @@ public final class DashboardHud {
                     text,
                     x,
                     bounds.y + line * LINE_HEIGHT,
-                    line % 3 == 0 ? LABEL_COLOR : VALUE_COLOR);
+                    line % 3 == 0 ? RenderTickHandler.LABEL_COLOR : RenderTickHandler.VALUE_COLOR);
         }
     }
 
-    /** Searching, not found with the search radius, or found with where it is. */
     private static List<String> getSampleLines() {
-        int last = getLastLine();
-        String status = last == FOUND_LAST_LINE ? "found" : last == NOT_FOUND_LAST_LINE ? "notFound" : "searching";
-        List<String> lines = new ArrayList<>(
-                Arrays.asList(
-                        translate("status"),
-                        translate(status),
-                        "",
-                        translate("biome"),
-                        BiomeUtils.getBiomeName(BiomeGenBase.plains)));
-        if (last == NOT_FOUND_LAST_LINE) {
-            lines.addAll(Arrays.asList("", translate("radius"), "2500"));
-        } else if (last == FOUND_LAST_LINE) {
-            lines.addAll(Arrays.asList("", translate("coordinates"), "120, -340", "", translate("distance"), "360"));
-        }
-        return lines;
+        return Arrays.asList(
+                translate("status"),
+                translate("searching"),
+                "",
+                translate("biome"),
+                BiomeUtils.getBiomeName(BiomeGenBase.plains));
     }
 
     private static String translate(String key) {
