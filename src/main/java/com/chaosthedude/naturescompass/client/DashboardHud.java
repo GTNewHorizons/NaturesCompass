@@ -7,8 +7,10 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.world.biome.BiomeGenBase;
 
 import com.chaosthedude.naturescompass.config.ConfigHandler;
+import com.chaosthedude.naturescompass.util.BiomeUtils;
 import com.gtnewhorizons.dashboard.api.HudBounds;
 import com.gtnewhorizons.dashboard.api.HudElement;
 import com.gtnewhorizons.dashboard.api.HudRegistry;
@@ -110,7 +112,12 @@ public final class DashboardHud {
         int last = getLastLine();
         String status = last == FOUND_LAST_LINE ? "found" : last == NOT_FOUND_LAST_LINE ? "notFound" : "searching";
         List<String> lines = new ArrayList<>(
-                Arrays.asList(translate("status"), translate(status), "", translate("biome"), "Plains"));
+                Arrays.asList(
+                        translate("status"),
+                        translate(status),
+                        "",
+                        translate("biome"),
+                        BiomeUtils.getBiomeName(BiomeGenBase.plains)));
         if (last == NOT_FOUND_LAST_LINE) {
             lines.addAll(Arrays.asList("", translate("radius"), "2500"));
         } else if (last == FOUND_LAST_LINE) {
