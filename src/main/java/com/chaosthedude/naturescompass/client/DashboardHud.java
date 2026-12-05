@@ -62,7 +62,7 @@ public final class DashboardHud {
         boolean top = ConfigHandler.overlaySide == EnumOverlaySide.TOPLEFT
                 || ConfigHandler.overlaySide == EnumOverlaySide.TOPRIGHT;
         int x = right ? screenWidth - 8 - width : 7;
-        int y = top ? -2 : screenHeight - (lines - 1) * LINE_HEIGHT - 26;
+        int y = top ? 0 : screenHeight - (lines - 1) * LINE_HEIGHT - 26;
         return new HudBounds(x, y + ConfigHandler.lineOffset * LINE_HEIGHT, width, lines * LINE_HEIGHT);
     }
 
